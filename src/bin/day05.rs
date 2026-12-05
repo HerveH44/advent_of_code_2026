@@ -11,61 +11,21 @@ fn main() {
 
 fn part1(input: &str) -> usize {
     let buttons = Button::parse(input);
-    let mut numbers: HashSet<usize> = HashSet::new();
+    let mut numbers: HashSet<_> = HashSet::new();
+    numbers.insert(0);
 
-    let starting_buttons: Vec<_> = buttons
-        .iter()
-        .filter(|button| button.does_something_on(0))
-        .collect();
+    let mut numbers_to_test: HashSet<usize> = numbers.iter().copied().collect();
 
-    starting_buttons.iter().for_each(|button| {
-        let new_number = button.apply_on(0);
-        numbers.insert(new_number);
-    });
+    for _ in 0..=2 {
+        if numbers_to_test.is_empty() {
+            break;
+        }
+        let new_numbers = calculate_new_numbers(&buttons, &numbers_to_test);
+        numbers_to_test = new_numbers.difference(&numbers).copied().collect();
+        numbers = numbers.union(&new_numbers).copied().collect();
+    }
 
-    // Second round
-    let mut round_two_numbers: HashSet<usize> = HashSet::new();
-    let second_round_buttons: Vec<_> = buttons
-        .iter()
-        .filter(|button| {
-            numbers
-                .iter()
-                .find(|num| button.does_something_on(**num))
-                .is_some()
-        })
-        .collect();
-    second_round_buttons.iter().for_each(|button| {
-        numbers.iter().for_each(|num| {
-            let new_number = button.apply_on(*num);
-            if new_number > 0 {
-                round_two_numbers.insert(new_number);
-            }
-        });
-    });
-
-    let gathered_round_two_numbers: HashSet<_> =
-        numbers.union(&round_two_numbers).copied().collect();
-    let mut round_three_numbers: HashSet<usize> = HashSet::new();
-
-    let third_round_buttons: Vec<_> = buttons
-        .iter()
-        .filter(|button| {
-            gathered_round_two_numbers
-                .iter()
-                .find(|num| button.does_something_on(**num))
-                .is_some()
-        })
-        .collect();
-    third_round_buttons.iter().for_each(|button| {
-        gathered_round_two_numbers.iter().for_each(|num| {
-            let new_number = button.apply_on(*num);
-            if new_number > 0 {
-                round_three_numbers.insert(new_number);
-            }
-        });
-    });
-
-    gathered_round_two_numbers.union(&round_three_numbers).sum()
+    numbers.iter().sum()
 }
 
 #[derive(PartialEq, Debug)]
