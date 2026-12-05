@@ -14,7 +14,7 @@ fn part1(input: &str) -> usize {
     let mut numbers: HashSet<_> = HashSet::new();
     numbers.insert(0);
 
-    let mut numbers_to_test: HashSet<usize> = numbers.iter().copied().collect();
+    let mut numbers_to_test: HashSet<_> = numbers.iter().copied().collect();
 
     for _ in 0..=2 {
         if numbers_to_test.is_empty() {
@@ -78,7 +78,6 @@ impl Button {
 
         splitted_input.for_each(|val| {
             let Some(matcher) = reg.find(val) else {
-                println!("couldn't match {val} to a possible button");
                 return;
             };
 
@@ -128,10 +127,10 @@ impl Button {
 
 fn part2(input: &str) -> usize {
     let buttons = Button::parse(input);
-    let mut numbers: HashSet<usize> = HashSet::new();
+    let mut numbers: HashSet<_> = HashSet::new();
     numbers.insert(0);
 
-    let mut numbers_to_test: HashSet<usize> = numbers.iter().copied().collect();
+    let mut numbers_to_test: HashSet<_> = numbers.iter().copied().collect();
 
     loop {
         if numbers_to_test.is_empty() {
@@ -146,7 +145,7 @@ fn part2(input: &str) -> usize {
 }
 
 fn calculate_new_numbers(buttons: &[Button], input_numbers: &HashSet<usize>) -> HashSet<usize> {
-    let mut set: HashSet<usize> = HashSet::new();
+    let mut set: HashSet<_> = HashSet::new();
     buttons
         .iter()
         .filter(|button| {
