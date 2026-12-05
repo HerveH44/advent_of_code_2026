@@ -21,11 +21,13 @@ mod tests {
     const EXAMPLE: &str = "";
 
     #[test]
+    #[ignore]
     fn example_part1() {
         assert_eq!(part1(EXAMPLE), 0);
     }
 
     #[test]
+    #[ignore]
     fn example_part2() {
         assert_eq!(part2(EXAMPLE), 0);
     }

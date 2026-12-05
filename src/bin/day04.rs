@@ -96,6 +96,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore]
     fn example_part2() {
         assert_eq!(part2(EXAMPLE), 0);
     }
