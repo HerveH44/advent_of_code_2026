@@ -11,9 +11,7 @@ fn main() {
 
 fn part1(input: &str) -> usize {
     let buttons = Button::parse(input);
-    let mut numbers: HashSet<_> = HashSet::new();
-    numbers.insert(0);
-
+    let mut numbers: HashSet<_> = HashSet::from([0]);
     let mut numbers_to_test: HashSet<_> = numbers.iter().copied().collect();
 
     for _ in 0..=2 {
