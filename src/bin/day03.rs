@@ -17,7 +17,7 @@ fn part1(input: &str) -> usize {
         let next_trees_index_in_line = tree_map
             .iter()
             .filter(|(_, y2)| y2 == y)
-            .filter(|(x2, _)| x2 > &x)
+            .filter(|(x2, _)| x2 > x)
             .map(|(x2, _)| x2)
             .collect::<Vec<_>>();
 
