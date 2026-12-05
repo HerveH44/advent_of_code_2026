@@ -58,70 +58,47 @@ impl Button {
         }
     }
 
-    fn does_something_on(&self, number: usize) -> bool {
-        match self {
-            Button::Digit(_) => true,
-            Button::Multiply(_) if number > 0 => true,
-            Button::Divide(n) if number > *n => true,
-            Button::Replace(n, _) if format!("{number}").contains(&format!("{n}")) => true,
-            Button::Oct if number > 8 => true,
-            Button::Remove if number > 9 => true,
-            _ => false,
-        }
-    }
-
     fn parse(input: &str) -> Vec<Self> {
-        let mut list = vec![];
         let splitted_input = input.split(' ');
 
         let reg = Regex::new(r#"\[([\d]*|\*[\d]|/[\d]|\d->\d|oct|bksp)\]"#).unwrap();
 
-        splitted_input.for_each(|val| {
-            let Some(matcher) = reg.find(val) else {
-                return;
-            };
-
-            let mut thing_found = matcher.as_str().chars();
-            thing_found.next();
-            thing_found.next_back();
-            let thing_found_as_str = thing_found.as_str();
-
-            match thing_found_as_str {
-                "oct" => list.push(Button::Oct),
-                "bksp" => list.push(Button::Remove),
-                num if num.starts_with("*") => {
-                    let mut chars_num = num.chars();
-                    chars_num.next();
-                    let button = Button::Multiply(chars_num.as_str().parse().unwrap_or_default());
-                    list.push(button);
-                }
-                num if num.starts_with("/") => {
-                    let mut chars_num = num.chars();
-                    chars_num.next();
-                    let button = Button::Divide(chars_num.as_str().parse().unwrap_or_default());
-                    list.push(button);
-                }
-                num if num.parse::<usize>().is_ok() => {
-                    let button = Button::Digit(num.parse().unwrap());
-                    list.push(button);
-                }
-                num if num.contains("->") => {
-                    let mut chars_num = num.chars();
-                    let first_num = chars_num.next().unwrap();
-                    let last_num = chars_num.next_back().unwrap();
-                    let button = Button::Replace(
-                        format!("{first_num}").parse().unwrap(),
-                        format!("{last_num}").parse().unwrap(),
-                    );
-                    list.push(button);
-                }
-                num => {
-                    panic!("Unexpected thing! {num}");
-                }
-            }
-        });
-
-        list
+        splitted_input
+            .filter_map(|val| {
+                let matcher = reg.find(val)?;
+                let mut thing_found = matcher.as_str().chars();
+                thing_found.next(); // remove [
+                thing_found.next_back(); // remove ]
+                let button = match thing_found.as_str() {
+                    "oct" => Self::Oct,
+                    "bksp" => Self::Remove,
+                    num if num.starts_with("*") => {
+                        let mut chars_num = num.chars();
+                        chars_num.next();
+                        Self::Multiply(chars_num.as_str().parse().unwrap_or_default())
+                    }
+                    num if num.starts_with("/") => {
+                        let mut chars_num = num.chars();
+                        chars_num.next();
+                        Self::Divide(chars_num.as_str().parse().unwrap_or_default())
+                    }
+                    num if num.parse::<usize>().is_ok() => Self::Digit(num.parse().unwrap()),
+                    num if num.contains("->") => {
+                        let mut chars_num = num.chars();
+                        let first_num = chars_num.next().unwrap();
+                        let last_num = chars_num.next_back().unwrap();
+                        Self::Replace(
+                            format!("{first_num}").parse().unwrap(),
+                            format!("{last_num}").parse().unwrap(),
+                        )
+                    }
+                    num => {
+                        panic!("Unexpected thing! {num}");
+                    }
+                };
+                Some(button)
+            })
+            .collect()
     }
 }
 
@@ -146,22 +123,14 @@ fn part2(input: &str) -> usize {
 
 fn calculate_new_numbers(buttons: &[Button], input_numbers: &HashSet<usize>) -> HashSet<usize> {
     let mut set: HashSet<_> = HashSet::new();
-    buttons
-        .iter()
-        .filter(|button| {
-            input_numbers
-                .iter()
-                .find(|num| button.does_something_on(**num))
-                .is_some()
-        })
-        .for_each(|button| {
-            input_numbers.iter().for_each(|num| {
-                let new_number = button.apply_on(*num);
-                if new_number > 0 && new_number <= 9999 {
-                    set.insert(new_number);
-                }
-            });
+    buttons.iter().for_each(|button| {
+        input_numbers.iter().for_each(|num| {
+            let new_number = button.apply_on(*num);
+            if new_number > 0 && new_number <= 9999 {
+                set.insert(new_number);
+            }
         });
+    });
 
     set
 }
